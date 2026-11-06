@@ -165,7 +165,7 @@
     });
 
     var cta = document.getElementById("modal-cta");
-    cta.href = "mailto:bonjour@nogui.fr?subject=" + encodeURIComponent("Demande : " + p.nom);
+    cta.href = "mailto:contact@nogui.fr?subject=" + encodeURIComponent("Demande : " + p.nom);
     cta.textContent = p.vendu ? "Demander une pièce similaire" : "Demander ce produit";
 
     modal.hidden = false;
