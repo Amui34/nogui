@@ -2,6 +2,10 @@
 **/.DS_Store
 .claude/settings.local.json
 
+# Fichiers 3D sources : trop lourds pour le dépôt (150 Mo). Le site utilise
+# les images générées dans assets/produits/ par outils/rendu.html
+*.stl
+
 # Dossier de travail (captures, originaux) : pas dans le dépôt
 logonogui */
 a-envoyer-sur-ovh/

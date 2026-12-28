@@ -1,84 +1,86 @@
 [
   {
-    "nom": "medusa",
-    "categorie": "Luminaire",
-    "prix": "Prix sur demande",
-    "image": "assets/produits/medusa.jpg",
-    "badge": "Nouveau",
-    "description": "Lampe à poser à l'abat-jour plissé, qui diffuse une lumière chaude et douce. Existe en rose.",
-    "details": {
-      "Type": "Lampe à poser",
-      "Couleur": "Rose"
-    }
+    "nom": "soleil",
+    "accroche": "Notre emblème, en vrai. Il tient dans la poche et réchauffe la table.",
+    "prix": "prix à venir",
+    "image": "assets/produits/soleil.webp",
+    "tour": "assets/produits/soleil-tour.webp",
+    "vues": 36,
+    "colonnes": 6,
+    "haut": 0.938,
+    "fond": "#fdbf1f",
+    "texte": "#f04e0a"
   },
   {
-    "nom": "Tabouret Ligne",
-    "categorie": "Mobilier",
-    "prix": 320,
-    "image": "assets/produits/tabouret-ligne.jpg",
-    "badge": "Nouveau",
-    "description": "Un tabouret en chêne massif, assemblé sans vis apparente. Dessiné pour l'atelier, adopté à la maison.",
-    "details": {
-      "Matière": "Chêne massif huilé",
-      "Dimensions": "H 45 × L 38 × P 32 cm",
-      "Fabrication": "Petite série, France"
-    }
+    "nom": "cœur",
+    "accroche": "Deux moitiés qui s'emboîtent. Une pour vous, une pour qui vous voulez.",
+    "prix": "prix à venir",
+    "image": "assets/produits/coeur.webp",
+    "tour": "assets/produits/coeur-tour.webp",
+    "vues": 36,
+    "colonnes": 6,
+    "haut": 0.877,
+    "fond": "#fff1cf",
+    "texte": "#f04e0a"
   },
   {
-    "nom": "Lampe Halo",
-    "categorie": "Luminaire",
-    "prix": 480,
-    "image": "assets/produits/lampe-halo.jpg",
-    "description": "Une lampe à poser dont l'anneau d'acier diffuse une lumière douce et indirecte.",
-    "details": {
-      "Matière": "Acier thermolaqué, LED",
-      "Dimensions": "Ø 32 × H 40 cm",
-      "Couleurs": "Noir, sable"
-    }
+    "nom": "nuage",
+    "accroche": "La tête en l'air, le briquet bien au chaud.",
+    "prix": "prix à venir",
+    "image": "assets/produits/nuage.webp",
+    "tour": "assets/produits/nuage-tour.webp",
+    "vues": 36,
+    "colonnes": 6,
+    "haut": 0.632,
+    "fond": "#e4a7b0",
+    "texte": "#3a1a08"
   },
   {
-    "nom": "Vase Strate",
-    "categorie": "Céramique",
-    "prix": 95,
-    "image": "assets/produits/vase-strate.jpg",
-    "description": "Vase tourné à la main, émail mat. Chaque pièce est unique.",
-    "details": {
-      "Matière": "Grès émaillé",
-      "Dimensions": "Ø 12 × H 24 cm"
-    }
+    "nom": "galet",
+    "accroche": "Lisse comme un galet, avec son trou pour l'accrocher partout.",
+    "prix": "prix à venir",
+    "image": "assets/produits/galet.webp",
+    "tour": "assets/produits/galet-tour.webp",
+    "vues": 36,
+    "colonnes": 6,
+    "haut": 0.512,
+    "fond": "#f04e0a",
+    "texte": "#fdbf1f"
   },
   {
-    "nom": "Banc Pli",
-    "categorie": "Mobilier",
-    "prix": 890,
-    "image": "assets/produits/banc-pli.jpg",
-    "description": "Un banc en tôle pliée, aussi à l'aise dans une entrée qu'au pied d'un lit.",
-    "details": {
-      "Matière": "Acier plié, thermolaqué",
-      "Dimensions": "L 120 × P 35 × H 42 cm"
-    }
+    "nom": "trèfle",
+    "accroche": "Trois pièces qui s'assemblent. La chance, ça se partage.",
+    "prix": "prix à venir",
+    "image": "assets/produits/trefle.webp",
+    "tour": "assets/produits/trefle-tour.webp",
+    "vues": 36,
+    "colonnes": 6,
+    "haut": 0.927,
+    "fond": "#3a1a08",
+    "texte": "#fdbf1f"
   },
   {
-    "nom": "Plateau Marée",
-    "categorie": "Objets",
-    "prix": 65,
-    "image": "assets/produits/plateau-maree.jpg",
-    "description": "Plateau en frêne aux bords relevés, pour servir ou pour ranger.",
-    "details": {
-      "Matière": "Frêne massif",
-      "Dimensions": "L 40 × P 28 cm"
-    }
+    "nom": "twist",
+    "accroche": "Un étui torsadé qui tient debout tout seul.",
+    "prix": "prix à venir",
+    "image": "assets/produits/twist.webp",
+    "tour": "assets/produits/twist-tour.webp",
+    "vues": 36,
+    "colonnes": 6,
+    "haut": 0.957,
+    "fond": "#fdbf1f",
+    "texte": "#f04e0a"
   },
   {
-    "nom": "Applique Arc",
-    "categorie": "Luminaire",
-    "prix": 260,
-    "image": "assets/produits/applique-arc.jpg",
-    "vendu": true,
-    "description": "Applique murale en laiton brossé, bras orientable.",
-    "details": {
-      "Matière": "Laiton brossé",
-      "Dimensions": "L 45 × H 18 cm"
-    }
+    "nom": "vague",
+    "accroche": "Des plis et des courbes, taillés pour le briquet maxi.",
+    "prix": "prix à venir",
+    "image": "assets/produits/vague.webp",
+    "tour": "assets/produits/vague-tour.webp",
+    "vues": 36,
+    "colonnes": 6,
+    "haut": 0.956,
+    "fond": "#f04e0a",
+    "texte": "#fdbf1f"
   }
 ]

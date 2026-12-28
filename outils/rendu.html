@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rendu 3D des objets — studio nogui</title>
+<style>
+  body { margin: 0; padding: 16px; background: #fdbf1f; color: #3a1a08; font-family: system-ui, sans-serif; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  #log { font-size: 13px; margin: 0 0 12px; white-space: pre-wrap; }
+  #grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  figure { margin: 0; padding: 6px; border-radius: 8px; text-align: center; font-size: 12px; }
+  figure img { width: 100%; display: block; }
+</style>
+<!--
+  OUTIL — génère les images des objets à partir des fichiers 3D (.stl) posés à la racine du projet.
+  Lancer :  python3 outils/rendu.py   puis ouvrir http://localhost:8766/outils/rendu.html
+  Pour chaque objet de la liste OBJETS ci-dessous, la page enregistre dans assets/produits/ :
+    <id>.webp        image fixe (vue de face)
+    <id>-tour.webp   planche de 36 vues (l'objet qui tourne sur lui-même)
+  et affiche les valeurs à reporter dans data/produits.json.
+  Options d'URL :  ?seul=coeur,soleil  (ne rend que ces objets)   ?essai=1  (n'enregistre rien)
+-->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<h1>Rendu 3D des objets</h1>
+<p id="log">chargement…</p>
+<div id="grille"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { STLLoader } from 'three/addons/loaders/STLLoader.js';
+
+/* ------------------------------------------------------------------
+   LISTE DES OBJETS
+   stl      : fichier à la racine du projet
+   debout   : 'y' pour un objet plat (imprimé à plat, montré de face),
+              'z' pour un étui qui tient debout
+   couleurs : une couleur, ou plusieurs pour un objet en plusieurs pièces
+   partage  : comment répartir les couleurs entre les pièces
+              'x' = gauche / droite,  'angle' = autour du centre
+   fond     : couleur d'écran utilisée sur le site (sert juste à l'aperçu ici)
+------------------------------------------------------------------- */
+const OBJETS = [
+  { id: 'soleil', stl: 'nogui_soleil.stl',           debout: 'y', couleurs: ['#f04e0a'], fond: '#fdbf1f' },
+  { id: 'coeur',  stl: 'nogui_coeur_assemble.stl',   debout: 'y', couleurs: ['#f387a2', '#f04e0a'], partage: 'x', fond: '#fff1cf' },
+  { id: 'nuage',  stl: 'nogui_nuage.stl',            debout: 'y', couleurs: ['#fffaf0'], fond: '#e4a7b0' },
+  { id: 'galet',  stl: 'nogui_galet.stl',            debout: 'y', couleurs: ['#fdbf1f'], fond: '#f04e0a' },
+  { id: 'trefle', stl: 'nogui_trefle_assemble.stl',  debout: 'y', couleurs: ['#f04e0a', '#fdbf1f', '#f387a2'], partage: 'angle', fond: '#3a1a08' },
+  { id: 'twist',  stl: 'nogui_twist.stl',            debout: 'z', couleurs: ['#f387a2'], fond: '#fdbf1f' },
+  { id: 'vague',  stl: 'porte_briquet_bic_maxi.stl', debout: 'z', couleurs: ['#fff1cf'], fond: '#f04e0a' },
+];
+
+const VUES = 36, COLS = 6, RANGS = 6;   // planche : 6 × 6 vues
+const COTE = 400;                        // taille d'une vue de la planche (px)
+const FIXE = 800;                        // taille de l'image fixe (px)
+const ELEVATION = THREE.MathUtils.degToRad(7);
+const MARGE = 0.03;
+
+const params = new URLSearchParams(location.search);
+const seul = params.get('seul')?.split(',');
+const essai = params.has('essai');
+const log = document.getElementById('log');
+const grille = document.getElementById('grille');
+const dire = (t) => { log.textContent = t; };
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setClearColor(0x000000, 0);
+
+const scene = new THREE.Scene();
+// Lumière principale rasante (haut gauche) : elle fait ressortir les gravures et les reliefs
+scene.add(new THREE.HemisphereLight(0xffffff, 0xffe2c0, 1.2));
+const principale = new THREE.DirectionalLight(0xffffff, 3.4);
+principale.position.set(-0.8, 1, 0.5).normalize();
+const appoint = new THREE.DirectionalLight(0xffffff, 1.0);
+appoint.position.set(1, 0.1, 0.8).normalize();
+scene.add(principale, appoint);
+const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 5000);
+
+/* Sépare un maillage en pièces indépendantes (parties qui ne se touchent pas)
+   et renvoie, pour chaque triangle, le numéro de sa pièce + le centre de chaque pièce. */
+function pieces(geo) {
+  const p = geo.attributes.position.array;
+  const nv = p.length / 3;
+  const ids = new Int32Array(nv);
+  const carte = new Map();
+  let n = 0;
+  for (let i = 0; i < nv; i++) {
+    const cle = Math.round(p[3*i] * 500) + '_' + Math.round(p[3*i+1] * 500) + '_' + Math.round(p[3*i+2] * 500);
+    let id = carte.get(cle);
+    if (id === undefined) { id = n++; carte.set(cle, id); }
+    ids[i] = id;
+  }
+  const parent = new Int32Array(n);
+  for (let i = 0; i < n; i++) parent[i] = i;
+  const racine = (a) => { while (parent[a] !== a) { parent[a] = parent[parent[a]]; a = parent[a]; } return a; };
+  for (let t = 0; t < nv; t += 3) {
+    const a = racine(ids[t]), b = racine(ids[t+1]), c = racine(ids[t+2]);
+    if (b !== a) parent[b] = a;
+    const c2 = racine(c);
+    if (c2 !== a) parent[c2] = a;
+  }
+  const centres = new Map();
+  for (let i = 0; i < nv; i++) {
+    const r = racine(ids[i]);
+    let c = centres.get(r);
+    if (!c) { c = { x: 0, y: 0, z: 0, n: 0 }; centres.set(r, c); }
+    c.x += p[3*i]; c.y += p[3*i+1]; c.z += p[3*i+2]; c.n++;
+  }
+  for (const c of centres.values()) { c.x /= c.n; c.y /= c.n; c.z /= c.n; }
+  return { nv, racineDe: (i) => racine(ids[i]), centres };
+}
+
+/* Colore chaque pièce selon la règle de partage de l'objet. */
+function colorer(geo, objet) {
+  const cols = objet.couleurs.map((h) => new THREE.Color(h));
+  const { nv, racineDe, centres } = pieces(geo);
+  geo.computeBoundingBox();
+  const centre = geo.boundingBox.getCenter(new THREE.Vector3());
+  const choix = new Map();
+  for (const [r, c] of centres) {
+    let k = 0;
+    if (objet.partage === 'x') k = c.x < centre.x ? 0 : 1;
+    if (objet.partage === 'angle') {
+      // secteurs de 120°, le premier pointant vers le haut
+      const a = (Math.atan2(c.y - 0, c.x - 0) * 180 / Math.PI + 360 + 30) % 360;   // les pièces tournent autour de l'origine du fichier
+      k = Math.floor(a / 120) % 3;
+    }
+    choix.set(r, cols[Math.min(k, cols.length - 1)]);
+  }
+  const couleur = new Float32Array(nv * 3);
+  for (let i = 0; i < nv; i++) {
+    const c = choix.get(racineDe(i));
+    couleur[3*i] = c.r; couleur[3*i+1] = c.g; couleur[3*i+2] = c.b;
+  }
+  geo.setAttribute('color', new THREE.BufferAttribute(couleur, 3));
+  return centres.size;
+}
+
+async function envoyer(canvas, nom, qualite) {
+  const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/webp', qualite));
+  if (!blob || blob.type !== 'image/webp') throw new Error('export WebP impossible dans ce navigateur');
+  if (!essai) {
+    const r = await fetch('/_enregistrer/' + nom, { method: 'POST', body: blob });
+    if (!r.ok) throw new Error('enregistrement refusé : ' + nom);
+  }
+  return blob.size;
+}
+
+const loader = new STLLoader();
+const resultat = {};
+
+for (const objet of OBJETS) {
+  if (seul && !seul.includes(objet.id)) continue;
+  dire('chargement de ' + objet.stl + '…');
+  const geo = await loader.loadAsync('/' + objet.stl);
+
+  let nbPieces = 1;
+  const multi = objet.couleurs.length > 1;
+  if (multi) nbPieces = colorer(geo, objet);
+  const mat = new THREE.MeshStandardMaterial({
+    color: multi ? 0xffffff : new THREE.Color(objet.couleurs[0]),
+    vertexColors: multi, roughness: 0.62, metalness: 0,
+  });
+
+  // Orientation : face avant vers la caméra, bas de l'objet posé sur y = 0, centré sur l'axe de rotation
+  const mesh = new THREE.Mesh(geo, mat);
+  if (objet.debout === 'z') mesh.rotation.x = -Math.PI / 2;
+  const pivot = new THREE.Group();
+  pivot.add(mesh);
+  scene.add(pivot);
+  let bb = new THREE.Box3().setFromObject(mesh);
+  const c = bb.getCenter(new THREE.Vector3());
+  mesh.position.set(-c.x, -bb.min.y, -c.z);
+  bb = new THREE.Box3().setFromObject(mesh);
+  const t = bb.getSize(new THREE.Vector3());   // largeur, hauteur, profondeur
+
+  // Cadre carré, objet posé en bas ; assez large pour que l'objet ne sorte jamais du cadre en tournant
+  const R = Math.hypot(t.x / 2, t.z / 2);
+  const sinE = Math.sin(ELEVATION), cosE = Math.cos(ELEVATION);
+  const hautVisible = t.y * cosE + 2 * R * sinE;
+  const cote = Math.max(2 * R, hautVisible) * (1 + 2 * MARGE);
+  const bas = -R * sinE - cote * MARGE;
+  cam.left = -cote / 2; cam.right = cote / 2; cam.bottom = bas; cam.top = bas + cote;
+  cam.position.set(0, 2000 * sinE, 2000 * cosE);
+  cam.lookAt(0, 0, 0);
+  cam.updateProjectionMatrix();
+
+  // Image fixe (vue de face)
+  renderer.setSize(FIXE, FIXE, false);
+  pivot.rotation.y = 0;
+  renderer.render(scene, cam);
+  const poidsFixe = await envoyer(renderer.domElement, objet.id + '.webp', 0.92);
+  const apercu = renderer.domElement.toDataURL('image/webp', 0.8);
+
+  // Planche de vues (un tour complet)
+  dire('rendu de ' + objet.id + ' : ' + VUES + ' vues…');
+  renderer.setSize(COTE, COTE, false);
+  const planche = document.createElement('canvas');
+  planche.width = COLS * COTE; planche.height = RANGS * COTE;
+  const ctx = planche.getContext('2d');
+  for (let k = 0; k < VUES; k++) {
+    pivot.rotation.y = (k / VUES) * Math.PI * 2;
+    renderer.render(scene, cam);
+    ctx.drawImage(renderer.domElement, (k % COLS) * COTE, Math.floor(k / COLS) * COTE);
+  }
+  const poidsTour = await envoyer(planche, objet.id + '-tour.webp', 0.86);
+
+  // Valeurs à reporter dans data/produits.json
+  const haut = (t.y * cosE + (t.z / 2) * sinE - bas) / cote;      // sommet de l'objet vu de face, depuis le bas du cadre
+  resultat[objet.id] = {
+    image: 'assets/produits/' + objet.id + '.webp',
+    tour: 'assets/produits/' + objet.id + '-tour.webp',
+    vues: VUES, colonnes: COLS,
+    haut: +haut.toFixed(3),
+    largeur: +(t.x / cote).toFixed(3),
+    pieces: nbPieces,
+    taille_mm: [t.x, t.y, t.z].map((v) => +v.toFixed(1)),
+    poids_ko: [Math.round(poidsFixe / 1024), Math.round(poidsTour / 1024)],
+  };
+
+  const fig = document.createElement('figure');
+  fig.style.background = objet.fond || '#fff';
+  const img = new Image(); img.src = apercu;
+  fig.append(img, document.createTextNode(objet.id + ' · ' + nbPieces + ' pièce(s)'));
+  grille.append(fig);
+
+  scene.remove(pivot); geo.dispose(); mat.dispose();
+}
+
+dire((essai ? 'ESSAI (rien enregistré)\n' : 'Enregistré dans assets/produits/\n') + JSON.stringify(resultat, null, 1));
+window.__resultat = resultat;
+window.__fini = true;
+</script>
+</body>
+</html>

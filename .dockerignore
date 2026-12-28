@@ -9,5 +9,6 @@ a-envoyer-sur-ovh
 logonogui *
 docs
 *.md
-propositions-entete.html
+*.stl
+outils
 compose*.yaml

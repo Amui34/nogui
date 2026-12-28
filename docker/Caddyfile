@@ -9,11 +9,13 @@
 	encode zstd gzip
 	file_server
 
-	# Pages HTML et données produits : toujours revalidées (pas de cache navigateur)
-	@fresh path / *.html /data/*
+	# Pages HTML, données et images des objets : toujours revalidées.
+	# (Les images des objets sont régénérées sous le même nom quand on change une couleur :
+	#  sans ça, les visiteurs garderaient l'ancienne pendant une semaine.)
+	@fresh path / *.html /data/* /assets/produits/* /assets/espace/* /assets/designer/*
 	header @fresh Cache-Control "no-cache"
 
-	# Images, CSS, JS : cache long (les liens CSS/JS portent un ?v= qui change à chaque modification)
-	@static path /assets/* /css/* /js/*
+	# Logo, CSS, JS : cache long (les liens CSS/JS portent un ?v= qui change à chaque modification)
+	@static path /assets/logo/* /css/* /js/*
 	header @static Cache-Control "public, max-age=604800"
 }

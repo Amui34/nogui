@@ -2,18 +2,22 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>studio nogui — designer, espace &amp; objets</title>
-  <meta name="description" content="studio nogui : l'univers d'un designer, un espace à découvrir et une sélection d'objets à vendre.">
+  <meta name="description" content="studio nogui : un designer, un espace, et des objets pas comme les autres, dessinés et fabriqués en petite série. Première collection : les porte-briquets.">
+  <!-- VERSION DE TEST : on demande aux moteurs de recherche de ne pas référencer le site tant que
+       les textes, l'adresse et le téléphone d'exemple ne sont pas remplacés. À RETIRER à la finalisation. -->
+  <meta name="robots" content="noindex">
   <meta name="theme-color" content="#fdbf1f">
   <link rel="icon" href="assets/logo/soleil.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <link rel="stylesheet" href="css/style.css?v=14">
 </head>
 <body>
 
+  <!-- Barre flottante : une pastille jaune, lisible sur toutes les couleurs de fond -->
   <header class="site-header" id="top">
     <a class="brand" href="#top" aria-label="studio nogui, retour en haut">
       <img class="brand__logo" src="assets/logo/logo.png" alt="studio nogui" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'brand__name',textContent:'studio nogui'}))">
@@ -22,30 +26,70 @@
       <span></span><span></span>
     </button>
     <nav class="nav" id="nav">
-      <a href="#designer">Le designer</a>
-      <a href="#espace">L'espace</a>
-      <a href="#produits">Les produits</a>
-      <a href="#contact">Contact</a>
+      <a href="#designer">le studio</a>
+      <a href="#produits">la collection</a>
+      <a href="#espace">l'espace</a>
+      <a href="#contact">contact</a>
     </nav>
   </header>
 
   <main>
 
-    <!-- HERO -->
+    <!-- ACCUEIL : le studio d'abord -->
     <section class="hero">
-      <img class="sun sun--hero" src="assets/logo/soleil.png" alt="">
-      <h1>des objets pensés<br>pour durer.</h1>
+      <p class="eyebrow">Studio de design · Atelier · Boutique</p>
+      <h1>des objets qui ne ressemblent à rien d'autre.</h1>
       <p class="lead">
-        studio nogui est un lieu où le design se dessine, se fabrique et se partage.
-        Découvrez le designer, l'espace qui nous accueille et les pièces que nous proposons.
+        studio nogui dessine et fabrique des objets en petite série.
+        Première collection : les porte-briquets.
       </p>
       <div class="hero__actions">
-        <a class="btn btn--primary" href="#produits">voir les produits</a>
-        <a class="btn btn--ghost" href="#espace">visiter l'espace</a>
+        <a class="btn btn--primary" href="#produits">voir la collection</a>
+        <a class="btn btn--ghost" href="#designer">découvrir le studio</a>
       </div>
     </section>
 
-    <!-- DESIGNER -->
+    <!-- LA ROUE : un objet de la collection par écran, posé sur le soleil qui tourne au défilement.
+         Les objets viennent de data/produits.json. Pour une nouvelle collection, changer
+         data-collection et le libellé ci-dessous, puis remplacer le contenu du JSON. -->
+    <section class="wheel" id="produits" data-collection="porte-briquets" aria-label="Collection 01 : les porte-briquets">
+      <div class="wheel__stage" id="wheel-stage">
+
+        <div class="wheel__text" aria-live="polite">
+          <p class="wheel__count">
+            <span class="wheel__collection">collection 01 · porte-briquets</span>
+            <span id="wheel-index">01</span> / <span id="wheel-total">01</span>
+            <span class="wheel__hint" id="wheel-hint">· faites défiler ↓</span>
+          </p>
+          <h2 class="wheel__name" id="wheel-name">collection</h2>
+          <p class="wheel__desc" id="wheel-desc">Chargement…</p>
+        </div>
+
+        <div class="wheel__disc" id="wheel-disc">
+          <img class="wheel__sun" src="assets/logo/soleil.svg" alt="">
+          <!-- les objets sont ajoutés ici par js/main.js -->
+        </div>
+
+        <!-- Le cœur du soleil est le bouton de commande -->
+        <a class="wheel__cta" id="wheel-cta" href="#contact">
+          <span class="wheel__cta-label">je le veux</span>
+          <span class="wheel__cta-price" id="wheel-price"></span>
+        </a>
+
+        <button class="wheel__arrow wheel__arrow--prev" id="wheel-prev" type="button" aria-label="Objet précédent">←</button>
+        <button class="wheel__arrow wheel__arrow--next" id="wheel-next" type="button" aria-label="Objet suivant">→</button>
+      </div>
+      <!-- les repères d'aimantation du défilement sont ajoutés ici par js/main.js -->
+    </section>
+
+    <!-- À VENIR : montre que les porte-briquets ne sont qu'un début (exemple à adapter ou supprimer) -->
+    <section class="soon" aria-label="À venir">
+      <p class="eyebrow">À venir</p>
+      <h2>collection 02 : la lumière.</h2>
+      <p>medusa, notre première lampe, arrive bientôt. D'autres objets suivront.</p>
+    </section>
+
+    <!-- LE STUDIO -->
     <section class="section section--designer" id="designer">
       <div class="section__grid">
         <figure class="portrait">
@@ -53,20 +97,17 @@
           <figcaption>Portrait à venir — <code>assets/designer/portrait.jpg</code></figcaption>
         </figure>
         <div class="section__content">
-          <p class="eyebrow">Le designer</p>
+          <p class="eyebrow">Le studio</p>
           <h2>une pratique entre dessin, matière et usage.</h2>
           <p>
-            Présentez ici le parcours du designer : sa formation, ses influences, sa manière de travailler.
+            Présentez ici le designer et sa manière de travailler : d'où viennent les idées,
+            comment les objets sont dessinés puis fabriqués, collection après collection.
             Ce texte est un exemple, à remplacer par votre propre présentation.
           </p>
-          <p>
-            Chaque pièce naît d'une idée simple, d'un besoin du quotidien ou d'une matière rencontrée.
-            Le dessin vient ensuite, puis le prototype, jusqu'à l'objet final fabriqué en petite série.
-          </p>
           <ul class="facts">
-            <li><strong>Depuis</strong><span>2018</span></li>
-            <li><strong>Basé à</strong><span>Paris</span></li>
-            <li><strong>Matières</strong><span>Bois, acier, céramique</span></li>
+            <li><strong>Depuis</strong><span>2026</span></li>
+            <li><strong>Fabriqué à</strong><span>à compléter</span></li>
+            <li><strong>Séries</strong><span>petites</span></li>
           </ul>
         </div>
       </div>
@@ -112,26 +153,13 @@
       </div>
     </section>
 
-    <!-- PRODUITS -->
-    <section class="section section--produits" id="produits">
-      <div class="section__header">
-        <p class="eyebrow">Les produits</p>
-        <h2>la sélection.</h2>
-        <p class="lead">Des pièces dessinées et fabriquées en petite série, disponibles à la boutique.</p>
-      </div>
-      <div class="filters" id="filters" role="tablist" aria-label="Filtrer par catégorie"></div>
-      <div class="products" id="products" aria-live="polite">
-        <p class="products__loading">Chargement des produits…</p>
-      </div>
-    </section>
-
     <!-- CONTACT -->
     <section class="section section--contact" id="contact">
       <div class="contact">
         <div>
           <p class="eyebrow">Contact</p>
-          <h2>une question, un projet ?</h2>
-          <p class="lead">Écrivez-nous ou passez nous voir à la boutique.</p>
+          <h2>un objet vous fait de l'œil ?</h2>
+          <p class="lead">Écrivez-nous pour le commander, parler d'un projet, ou passez nous voir.</p>
         </div>
         <ul class="contact__list">
           <li><span>Email</span><a href="mailto:contact@nogui.fr">contact@nogui.fr</a></li>
@@ -150,23 +178,6 @@
     <a href="#top">retour en haut ↑</a>
   </footer>
 
-  <!-- Modal produit -->
-  <div class="modal" id="modal" hidden>
-    <div class="modal__backdrop" data-close></div>
-    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <button class="modal__close" data-close aria-label="Fermer">×</button>
-      <div class="modal__media" id="modal-media"></div>
-      <div class="modal__body">
-        <p class="eyebrow" id="modal-cat"></p>
-        <h3 id="modal-title"></h3>
-        <p class="modal__price" id="modal-price"></p>
-        <p id="modal-desc"></p>
-        <dl class="modal__specs" id="modal-specs"></dl>
-        <a class="btn btn--primary" id="modal-cta" href="#contact" data-close>demander ce produit</a>
-      </div>
-    </div>
-  </div>
-
-  <script src="js/main.js?v=5"></script>
+  <script src="js/main.js?v=8"></script>
 </body>
 </html>
